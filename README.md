@@ -30,13 +30,16 @@ Bu proje, içerik tabanlı öneri sistemi (content-based recommendation) yaklaş
 ```
 meslek-oneri-sistemi/
 ├── src/
-│   ├── algorithm/      # Öneri algoritması (kosinüs benzerliği, RIASEC)
-│   └── web/            # Web arayüzü (Flask/Streamlit)
-├── data/               # Meslek ve beceri veri setleri
-├── tests/              # Test dosyaları
-├── docs/               # Dokümantasyon
-├── reports/            # Haftalık ilerleme raporları
-└── README.md
+│   ├── algorithm/oneri.py  # Hibrit öneri skoru ve öneri açıklaması
+│   └── web/
+│       ├── app.py          # Streamlit arayüzü
+│       └── sorular.py      # Anket soruları ve puanlama
+├── data/meslekler_tr.csv   # Türkçe adlı nihai meslek listesi (108 meslek)
+├── models/                 # Eğitilmiş model paketi
+├── notebooks/              # Model eğitimi (Google Colab)
+├── docs/                   # Anket formu, kullanıcı testi planı
+├── reports/                # Haftalık ilerleme raporları
+└── requirements.txt
 ```
 
 ## 🛠️ Kullanılan Teknolojiler
@@ -52,12 +55,23 @@ meslek-oneri-sistemi/
 | İP | İş Paketi | Sorumlu | Durum |
 |----|-----------|---------|-------|
 | İP1 | Literatür ve gereksinim analizi | Mehmet Akif DEMİRELLİ | ✅ Tamamlandı |
-| İP2 | Veri seti hazırlama | Abdulkadir YILDIZ | 🟡 Devam Ediyor |
-| İP3 | Anket ve kullanıcı profili tasarımı | Abdulkadir YILDIZ | 🟡 Devam Ediyor |
-| İP4 | Öneri algoritması geliştirme | Ali Kağan AKDEMİR | 🟡 Başlandı |
-| İP5 | Arayüz ve uygulama geliştirme | Mehmet Akif DEMİRELLİ | 🔵 Hazırlık |
-| İP6 | Test ve değerlendirme | Ali Kağan AKDEMİR | ⏳ Bekliyor |
-| İP7 | Raporlama ve sunum | Mehmet Akif DEMİRELLİ | ⏳ Bekliyor |
+| İP2 | Veri seti hazırlama | Abdulkadir YILDIZ | ✅ Tamamlandı (108 meslek) |
+| İP3 | Anket ve kullanıcı profili tasarımı | Abdulkadir YILDIZ | 🟡 Form hazır, pilot bekliyor |
+| İP4 | Öneri algoritması geliştirme | Ali Kağan AKDEMİR | 🟡 Hibrit model + açıklama (v1) |
+| İP5 | Arayüz ve uygulama geliştirme | Mehmet Akif DEMİRELLİ | 🟡 Prototip çalışıyor |
+| İP6 | Test ve değerlendirme | Ali Kağan AKDEMİR | 🟡 Test planı hazırlandı |
+| İP7 | Raporlama ve sunum | Mehmet Akif DEMİRELLİ | 🟡 Devam ediyor |
+
+## ▶️ Uygulamayı Çalıştırma
+
+Python 3.10 – 3.12 önerilir (model scikit-learn 1.6.1 ile kaydedildi).
+
+```bash
+pip install -r requirements.txt
+streamlit run src/web/app.py
+```
+
+Uygulama `models/meslek_oneri_modeli.joblib` dosyasını kullanır. Farklı bir model dosyası için `MODEL_YOLU` ortam değişkeni verilebilir.
 
 ## 🔗 Kaynaklar
 

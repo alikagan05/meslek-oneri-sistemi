@@ -1,0 +1,7 @@
+# Model scikit-learn 1.6.1 ile kaydedildi; farklı sürümle yüklenince uyarı/hata verebilir.
+# Python 3.10 – 3.12 önerilir.
+scikit-learn==1.6.1
+numpy
+pandas
+joblib
+streamlit>=1.37

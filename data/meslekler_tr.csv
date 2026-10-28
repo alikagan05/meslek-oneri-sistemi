@@ -1,0 +1,109 @@
+O*NET-SOC Code,meslek_adi_tr,Title,riasec_kodu
+35-2014.00,Aşçı,"Cooks, Restaurant",RCE
+17-2061.00,Bilgisayar Donanım Mühendisi,Computer Hardware Engineers,RIC
+17-2071.00,Elektrik-Elektronik Mühendisi,Electrical Engineers,RIC
+47-2111.00,Elektrikçi,Electricians,RCI
+51-4121.00,Kaynakçı,"Welders, Cutters, Solderers, and Brazers",RCI
+17-2041.00,Kimya Mühendisi,Chemical Engineers,RIC
+17-2141.00,Makine Mühendisi,Mechanical Engineers,RIC
+17-2199.05,Mekatronik Mühendisi,Mechatronics Engineers,RIC
+17-1011.00,Mimar,"Architects, Except Landscape and Naval",RCA
+49-3023.00,Otomotiv Teknisyeni,Automotive Service Technicians and Mechanics,RCI
+17-1012.00,Peyzaj Mimarı,Landscape Architects,RIA
+53-2011.00,Pilot,"Airline Pilots, Copilots, and Flight Engineers",RCE
+33-3051.00,Polis Memuru,Police and Sheriff's Patrol Officers,RCE
+29-2034.00,Radyoloji Teknikeri,Radiologic Technologists and Technicians,RCI
+29-1131.00,Veteriner Hekim,Veterinarians,RIC
+17-2021.00,Ziraat Mühendisi,Agricultural Engineers,RIC
+17-2051.00,İnşaat Mühendisi,Civil Engineers,RIC
+33-2011.00,İtfaiyeci,Firefighters,RCS
+19-1029.04,Biyolog,Biologists,ICR
+17-2031.00,Biyomedikal Mühendisi,Bioengineers and Biomedical Engineers,IRC
+29-1021.00,Diş Hekimi,"Dentists, General",IRS
+29-1051.00,Eczacı,Pharmacists,ISC
+19-3011.00,Ekonomist,Economists,ICE
+19-2012.00,Fizikçi,Physicists,IRC
+19-2042.00,Jeolog,"Geoscientists, Except Hydrologists and Geographers",IRC
+19-2031.00,Kimyager,Chemists,IRC
+15-2021.00,Matematikçi,Mathematicians,ICA
+15-1211.00,Sistem Analisti,Computer Systems Analysts,ICR
+15-1299.04,Sızma Testi Uzmanı,Penetration Testers,ICR
+29-2011.00,Tıbbi Laboratuvar Teknikeri,Medical and Clinical Laboratory Technologists,IRC
+17-2011.00,Uçak Mühendisi,Aerospace Engineers,IRC
+15-2051.00,Veri Bilimci,Data Scientists,ICA
+15-1252.00,Yazılım Geliştirici,Software Developers,ICR
+17-2081.00,Çevre Mühendisi,Environmental Engineers,IRC
+15-2041.00,İstatistikçi,Statisticians,ICR
+29-1216.00,İç Hastalıkları Uzmanı,General Internal Medicine Physicians,ISR
+27-1014.00,Animasyon Sanatçısı,Special Effects Artists and Animators,ARC
+27-2041.00,Besteci,Music Directors and Composers,AES
+27-3041.00,Editör,Editors,ACE
+27-1021.00,Endüstriyel Tasarımcı,Commercial and Industrial Designers,ARI
+27-3023.00,Gazeteci,"News Analysts, Reporters, and Journalists",AIE
+27-1024.00,Grafik Tasarımcı,Graphic Designers,ACE
+27-1022.00,Moda Tasarımcısı,Fashion Designers,ARE
+27-2042.00,Müzisyen,Musicians and Singers,AES
+15-1255.01,Oyun Tasarımcısı,Video Game Designers,AIE
+27-2011.00,Oyuncu,Actors,ASE
+27-3011.00,Radyo ve Televizyon Sunucusu,Broadcast Announcers and Radio Disc Jockeys,AES
+27-1013.00,Ressam,"Fine Artists, Including Painters, Sculptors, and Illustrators",ARI
+27-1027.00,Sahne ve Dekor Tasarımcısı,Set and Exhibit Designers,AER
+27-1011.00,Sanat Yönetmeni,Art Directors,AEC
+27-4032.00,Video Kurgu Editörü,Film and Video Editors,ACR
+27-3043.00,Yazar,Writers and Authors,AEC
+27-2012.00,Yönetmen,Producers and Directors,AEC
+27-1025.00,İç Mimar,Interior Designers,ARC
+29-1215.00,Aile Hekimi,Family Medicine Physicians,SIC
+27-2022.00,Antrenör,Coaches and Scouts,SER
+29-1127.00,Dil ve Konuşma Terapisti,Speech-Language Pathologists,SIC
+29-1031.00,Diyetisyen,Dietitians and Nutritionists,SIE
+29-1122.00,Ergoterapist,Occupational Therapists,SIR
+29-1123.00,Fizyoterapist,Physical Therapists,SIR
+29-1141.00,Hemşire,Registered Nurses,SCI
+19-3033.00,Klinik Psikolog,Clinical and Counseling Psychologists,SIC
+25-2031.00,Lise Öğretmeni,"Secondary School Teachers, Except Special and Career/Technical Education",SAC
+25-2011.00,Okul Öncesi Öğretmeni,"Preschool Teachers, Except Special Education",SAC
+29-2043.00,Paramedik,Paramedics,SRI
+21-1012.00,Psikolojik Danışman (Rehber Öğretmen),"Educational, Guidance, and Career Counselors and Advisors",SCE
+21-1021.00,Sosyal Hizmet Uzmanı,"Child, Family, and School Social Workers",SCI
+39-9031.00,Spor Eğitmeni,Exercise Trainers and Group Fitness Instructors,SRE
+25-2021.00,Sınıf Öğretmeni,"Elementary School Teachers, Except Special Education",SAC
+39-7012.00,Turist Rehberi,Travel Guides,SEC
+29-1221.00,Çocuk Doktoru,"Pediatricians, General",SIR
+25-2056.00,Özel Eğitim Öğretmeni,"Special Education Teachers, Elementary School",SIA
+23-1011.00,Avukat,Lawyers,ECI
+15-1299.09,Bilişim Proje Yöneticisi,Information Technology Project Managers,ECI
+41-9022.00,Emlak Danışmanı,Real Estate Sales Agents,ECS
+13-1121.00,Etkinlik Organizatörü,"Meeting, Convention, and Event Planners",ECS
+11-3031.00,Finans Müdürü,Financial Managers,ECS
+13-2052.00,Finansal Danışman,Personal Financial Advisors,ECS
+27-3031.00,Halkla İlişkiler Uzmanı,Public Relations Specialists,EAS
+23-1023.00,Hâkim,"Judges, Magistrate Judges, and Magistrates",ECS
+11-9081.00,Otel Müdürü,Lodging Managers,ECS
+13-1161.00,Pazarlama Uzmanı,Market Research Analysts and Marketing Specialists,ECI
+11-2022.00,Satış Müdürü,Sales Managers,ECS
+11-9111.00,Sağlık Kurumları Yöneticisi,Medical and Health Services Managers,ECS
+41-3021.00,Sigorta Acentesi,Insurance Sales Agents,ECS
+11-3071.04,Tedarik Zinciri Yöneticisi,Supply Chain Managers,ECR
+13-1071.00,İnsan Kaynakları Uzmanı,Human Resources Specialists,ECS
+11-1021.00,İşletme Yöneticisi,General and Operations Managers,ECS
+11-9021.00,Şantiye Şefi,Construction Managers,ECR
+35-1011.00,Şef Aşçı,Chefs and Head Cooks,ERC
+15-2011.00,Aktüer,Actuaries,CIE
+43-3071.00,Banka Gişe Memuru,Tellers,CES
+15-1212.00,Bilgi Güvenliği Uzmanı,Information Security Analysts,CIR
+15-1251.00,Bilgisayar Programcısı,Computer Programmers,CIR
+13-2031.00,Bütçe Uzmanı,Budget Analysts,CEI
+17-2112.00,Endüstri Mühendisi,Industrial Engineers,CIR
+17-1022.00,Harita Mühendisi,Surveyors,CRI
+53-2021.00,Hava Trafik Kontrolörü,Air Traffic Controllers,CRE
+53-2031.00,Kabin Memuru,Flight Attendants,CSR
+13-2041.00,Kredi Analisti,Credit Analysts,CEI
+25-4022.00,Kütüphaneci,Librarians and Media Collections Specialists,CSI
+13-1081.00,Lojistik Uzmanı,Logisticians,CEI
+13-2011.00,Muhasebeci,Accountants and Auditors,CEI
+15-1242.00,Veritabanı Yöneticisi,Database Administrators,CIE
+15-1254.00,Web Geliştirici,Web Developers,CIA
+43-6011.00,Yönetici Asistanı,Executive Secretaries and Executive Administrative Assistants,CES
+27-3091.00,Çevirmen,Interpreters and Translators,CAS
+15-2051.01,İş Zekâsı Analisti,Business Intelligence Analysts,CIE
