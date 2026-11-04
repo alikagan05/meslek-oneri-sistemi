@@ -1,46 +1,46 @@
 {
-  "tarih": "2026-10-21",
+  "tarih": "2026-11-01",
   "onet_surumu": "31.0",
-  "meslek_sayisi": 102,
-  "w_ilgi": 0.6,
-  "gamma": 0.3,
+  "meslek_sayisi": 108,
+  "w_ilgi": 0.7,
+  "gamma": 0.2,
   "sklearn_surumu": "1.6.1",
   "test_sonuclari": {
-    "Kosinüs (w=0.6)": {
-      "Doğruluk (Top-1)": 0.3824,
-      "Hit@5": 0.8032,
-      "Precision@5": 0.537,
-      "MRR": 0.5607
+    "Kosinüs (w=0.7)": {
+      "Doğruluk (Top-1)": 0.3629,
+      "Hit@5": 0.783,
+      "Precision@5": 0.4968,
+      "MRR": 0.5431
     },
     "Lojistik Regresyon": {
-      "Doğruluk (Top-1)": 0.4311,
-      "Hit@5": 0.8446,
-      "Precision@5": 0.529,
-      "MRR": 0.6063
+      "Doğruluk (Top-1)": 0.4083,
+      "Hit@5": 0.8352,
+      "Precision@5": 0.4855,
+      "MRR": 0.5889
     },
     "k-NN": {
-      "Doğruluk (Top-1)": 0.3082,
-      "Hit@5": 0.6951,
-      "Precision@5": 0.4798,
-      "MRR": 0.4756
+      "Doğruluk (Top-1)": 0.2869,
+      "Hit@5": 0.6682,
+      "Precision@5": 0.4276,
+      "MRR": 0.4537
     },
     "Random Forest": {
-      "Doğruluk (Top-1)": 0.3777,
-      "Hit@5": 0.7945,
-      "Precision@5": 0.5198,
-      "MRR": 0.5561
+      "Doğruluk (Top-1)": 0.3551,
+      "Hit@5": 0.7775,
+      "Precision@5": 0.4756,
+      "MRR": 0.5344
     },
     "MLP": {
-      "Doğruluk (Top-1)": 0.4106,
-      "Hit@5": 0.8354,
-      "Precision@5": 0.5382,
-      "MRR": 0.5892
+      "Doğruluk (Top-1)": 0.3935,
+      "Hit@5": 0.8201,
+      "Precision@5": 0.4876,
+      "MRR": 0.5745
     },
-    "Hibrit (γ=0.3)": {
-      "Doğruluk (Top-1)": 0.4332,
-      "Hit@5": 0.8439,
-      "Precision@5": 0.5377,
-      "MRR": 0.6068
+    "Hibrit (γ=0.2)": {
+      "Doğruluk (Top-1)": 0.4108,
+      "Hit@5": 0.8325,
+      "Precision@5": 0.4977,
+      "MRR": 0.5894
     }
   }
 }
