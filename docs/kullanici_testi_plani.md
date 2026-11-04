@@ -1,51 +1,65 @@
-# Kullanıcı Testi Planı (Taslak)
+# Kullanıcı Testi Planı ve Katılımcı Listesi (Kesinleştirilmiş)
 
-Gereksinim analizindeki kabul kriterine göre sistem en az 20 kullanıcıyla test edilecek; Precision@5 ve memnuniyet sonuçları raporlanacaktır.
+**Hazırlayan:** Ali Kağan AKDEMİR (İP6 — Test ve değerlendirme)  
+**Tarih:** 4 Kasım 2026 (Hafta 5)
 
-## Katılımcılar
+Gereksinim analizindeki kabul kriterine göre sistem en az 20 kullanıcıyla test edilecek; kabul oranı, Precision@5, memnuniyet puanı, anket tamamlama süresi ve yanıt süresi raporlanacaktır. Hafta 5'te 5 kişilik pilot uygulama tamamlanmış ve kullanıcı testi planı ile 24 kişilik gönüllü katılımcı listesi kesinleştirilmiştir.
 
-- En az 20, hedef 24 gönüllü katılımcı
-- Farklı bölümlerden üniversite öğrencileri ve iş arayan yeni mezunlar
-- Ad, e-posta gibi kişisel bilgi alınmaz; her oturuma anonim bir kimlik verilir
+## 1. Katılımcılar ve Dağılım
 
-## Süreç
+- **Toplam katılımcı sayısı:** 24 gönüllü (kabul kriteri olan en az 20 kişinin üzerinde, olası katılım kayıplarına karşı +4 yedek pay bırakılmıştır)
+- **Hedef kitle:** Farklı fakülte/bölümlerden lise-üniversite öğrencileri ve iş arayan yeni mezunlar (RIASEC tiplerinin tamamını temsil edecek çeşitlilikte)
+- **Gizlilik (KVKK):** Ad, soyad, öğrenci numarası veya e-posta adresi uygulama veri tabanına kaydedilmez; her oturuma `oturum_id` (8 haneli rastgele kod) atanır.
 
-1. Bilgilendirme ve onay (uygulamanın giriş ekranı)
-2. Anket (en fazla 10 dakika)
-3. Önerilen 5 mesleği ve açıklamaları inceleme; her öneriyi "uygun / uygun değil" olarak işaretleme
-4. Memnuniyet formu
+### Katılımcı Listesi (Anonimleştirilmiş Takip Tablosu)
 
-## Takvim
+| Katılımcı Kodu | Profil / Bölüm Grubu | Sınıf / Durum | Planlanan Test Haftası | Sorumlu Koordinatör |
+|---|---|---|---|---|
+| K01 – K04 | Mühendislik Fakültesi (Bilgisayar, Makine, Elektrik-Elektronik, İnşaat) | 3–4. Sınıf | Hafta 6 (5–11 Kasım) | Ali Kağan AKDEMİR |
+| K05 – K07 | Fen Fakültesi (Matematik, Fizik, Moleküler Biyoloji) | 2–4. Sınıf | Hafta 6 (5–11 Kasım) | Abdulkadir YILDIZ |
+| K08 – K10 | İktisadi ve İdari Bilimler (İşletme, İktisat, Maliye) | 3–4. Sınıf | Hafta 6 (5–11 Kasım) | Mehmet Akif DEMİRELLİ |
+| K11 – K14 | Eğitim ve İnsani Bilimler (PDR, Sınıf Öğretmenliği, Psikoloji, Türk Dili) | 2–4. Sınıf | Hafta 7 (12–18 Kasım) | Ali Kağan AKDEMİR |
+| K15 – K17 | Mimarlık ve Güzel Sanatlar / İletişim (Mimarlık, Grafik Tasarım, Radyo-TV) | 2–4. Sınıf | Hafta 7 (12–18 Kasım) | Mehmet Akif DEMİRELLİ |
+| K18 – K20 | Sağlık Bilimleri (Hemşirelik, Fizyoterapi, Beslenme ve Diyetetik) | 2–4. Sınıf | Hafta 7 (12–18 Kasım) | Abdulkadir YILDIZ |
+| K21 – K24 | İş Arayan Yeni Mezunlar / Son Sınıf Kariyer Merkezi Başvuruları | Yeni Mezun | Hafta 7 (12–18 Kasım) | Tüm Ekip |
 
-| Dönem | İş |
-|---|---|
-| Hafta 5 (29 Ekim – 4 Kasım) | Anket pilotu (5 kişi), uygulamanın yayına alınması, katılımcı listesi |
-| Hafta 6 (5 – 11 Kasım) | Testin başlaması (ilk 10 katılımcı) |
-| Hafta 7 (12 – 18 Kasım) | Testin tamamlanması (en az 20 katılımcı) ve analiz |
-| Hafta 8 (19 – 25 Kasım) | Sonuçlara göre iyileştirme |
+## 2. Uygulama Süreci
 
-## Başarı ölçütleri
+1. **Bilgilendirme ve KVKK Onayı:** Katılımcı yayındaki Streamlit uygulamasına kendi cihazından (bilgisayar veya cep telefonu) erişir; KVKK metnini okuyup onay kutusunu işaretleyerek ankete başlar (`baslangic_zamani` otomatik kaydedilir).
+2. **Anket Uygulaması (Bölüm A + Bölüm B):** 30 RIASEC ilgi sorusu (3 sayfa × 10 soru) ve 10 beceri sorusu yanıtlanır (hedef süre ≤ 10 dakika).
+3. **Öneri ve Açıklama İncelemesi (FG-4, FG-5, FG-6):** Sistem en uygun 5 Türkçe mesleği uyum yüzdesi, Holland kodu, eşleşen ilgiler, eşleşen beceriler ve geliştirilmesi gereken becerilerle birlikte gösterir. Katılımcı her öneriyi **"Uygun"** veya **"Uygun değil"** olarak işaretler.
+4. **Memnuniyet Formu ve Kayıt (FG-8):** Katılımcı 5 soruluk Likert (1–5) memnuniyet formunu doldurup "Geri bildirimi gönder" düğmesine basar; tüm oturum verisi `data/geri_bildirimler.jsonl` dosyasına anonim olarak kaydedilir.
+
+## 3. Takvim
+
+| Dönem | İş | Durum |
+|---|---|---|
+| Hafta 5 (29 Ekim – 4 Kasım 2026) | 5 kişilik anket pilotu, geri bildirim kaydı, uygulamanın yayına alınması, katılımcı listesi | ✅ Tamamlandı |
+| Hafta 6 (5 – 11 Kasım 2026) | Kullanıcı testinin 1. aşaması (K01 – K10, ilk 10 katılımcı) | ⏳ Planlandı |
+| Hafta 7 (12 – 18 Kasım 2026) | Kullanıcı testinin 2. aşaması (K11 – K24) ve `src/algorithm/degerlendirme.py` ile analiz | ⏳ Planlandı |
+| Hafta 8 (19 – 25 Kasım 2026) | Gerçek kullanıcı verisiyle ağırlık optimizasyonu ve iyileştirmeler | ⏳ Planlandı |
+
+## 4. Başarı Ölçütleri
 
 | Ölçüt | Tanım | Hedef |
 |---|---|---|
-| Kabul oranı | İlk 5 öneriden en az birini uygun bulan kullanıcıların oranı | ≥ %70 |
-| Precision@5 | Kullanıcının uygun olarak işaretlediği öneri sayısı / 5 | Raporlanacak |
-| Memnuniyet | Memnuniyet formunun ortalama puanı (1–5) | Raporlanacak |
-| Anket süresi | Anketin tamamlanma süresi | ≤ 10 dk |
-| Yanıt süresi | Anket gönderildikten sonra sonuçların görüntülenme süresi | ≤ 3 sn |
+| Kabul oranı | İlk 5 öneriden en az birini "Uygun" bulan kullanıcıların oranı | ≥ %70 |
+| Precision@5 | Kullanıcının "Uygun" olarak işaretlediği öneri sayısı / 5 ortalaması | Raporlanacak |
+| Memnuniyet | 5 maddelik memnuniyet formunun genel ve madde bazlı ortalama puanı (1–5) | Raporlanacak (Hedef ≥ 4,0) |
+| Anket süresi | Anketin tamamlanma süresi (`anket_suresi_sn`) | ≤ 10 dk (600 sn) |
+| Yanıt süresi | Anket gönderildikten sonra önerilerin hesaplanma/görüntülenme süresi (`yanit_suresi_sn`) | ≤ 3 sn |
 
-## Memnuniyet formu
+## 5. Memnuniyet Formu Maddeleri
 
-1 = Kesinlikle katılmıyorum, 5 = Kesinlikle katılıyorum
+1 = Kesinlikle katılmıyorum · 2 = Katılmıyorum · 3 = Kararsızım · 4 = Katılıyorum · 5 = Kesinlikle katılıyorum
 
-1. Önerilen meslekler ilgi alanlarıma uygundu.
-2. Açıklamalar, bir mesleğin neden önerildiğini anlamamı sağladı.
-3. Anket soruları anlaşılırdı ve anketin uzunluğu makuldü.
-4. Uygulamayı kullanmak kolaydı.
-5. Bu sistemi meslek seçimi yapacak bir arkadaşıma önerirdim.
+1. **M1:** Önerilen meslekler ilgi alanlarıma uygundu.
+2. **M2:** Açıklamalar, bir mesleğin neden önerildiğini anlamamı sağladı.
+3. **M3:** Anket soruları anlaşılırdı ve anketin uzunluğu makuldü.
+4. **M4:** Uygulamayı kullanmak kolaydı.
+5. **M5:** Bu sistemi meslek seçimi yapacak bir arkadaşıma önerirdim.
 
-## Analiz
+## 6. Değerlendirme ve İstatistiksel Analiz
 
-- Kabul oranı, Precision@5 ve memnuniyet ortalaması hesaplanacak.
-- "Uygun / uygun değil" işaretleri, modelin ilk kez gerçek kullanıcı verisiyle değerlendirilmesini sağlayacak.
-- Farklı ağırlık ayarlarının etkisi gerektiğinde eşleştirilmiş t-testi ile karşılaştırılacak.
+- Toplanan kayıtlar `src/algorithm/degerlendirme.py` içindeki `test_ozeti_hesapla()` fonksiyonuyla otomatik analiz edilir.
+- Farklı ilgi-beceri ağırlığı (`w_ilgi`) veya hibrit ağırlığı (`gamma`) ayarlarının kullanıcı uyum skorları üzerindeki etkisi `eslestirilmis_t_testi()` fonksiyonuyla karşılaştırılacaktır.

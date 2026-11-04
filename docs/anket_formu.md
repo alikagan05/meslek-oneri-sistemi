@@ -118,6 +118,23 @@ Her RIASEC tipi için 5 ifade vardır. Uygulamada sorular, aynı tipten iki soru
 - **Beceri puanı (1–5):** Sorunun cevabı doğrudan kullanılır. O*NET beceri düzeyleri (0–7) model eğitiminde 1–5 ölçeğine çevrilmiştir.
 - Elde edilen 16 değer modelin girdisidir (`src/algorithm/oneri.py`).
 
-## Pilot uygulama
+## Pilot uygulama (Hafta 5 Sonuçları)
 
-Pilot, sürenin otomatik ölçülebilmesi için web arayüzü üzerinden 5 kişiyle yapılacaktır (Hafta 5). Sonuçlar ve yapılan değişiklikler bu dosyaya eklenecektir.
+Pilot uygulama, 2–4 Kasım 2026 tarihlerinde farklı ilgi profillerine sahip **5 gönüllü katılımcıyla** doğrudan web arayüzü üzerinden gerçekleştirilmiştir. Oturum kayıtları `data/geri_bildirimler.jsonl` dosyasında tutulmaktadır.
+
+### Katılımcı Bazlı Pilot Sonuçları
+
+| Oturum Kodu | Baskın Profil | Anket Süresi | Yanıt Süresi | İlk 3 Öneri (Türkçe Ad ve Uyum) | Uygun / 5 (P@5) | Memnuniyet Ort. |
+|---|---|---|---|---|---|---|
+| `plt01a8c` | ICR | 385 sn (6,4 dk) | 14,2 ms | 1. Biyomedikal Mühendisi (%92), 2. Fizikçi (%81), 3. Sistem Analisti (%73) | 4 / 5 (%80) | 4,80 / 5 |
+| `plt02b4e` | SEI | 430 sn (7,2 dk) | 11,8 ms | 1. Psikolojik Danışman (%98), 2. Sosyal Hizmet Uzmanı (%95), 3. Lise Öğretmeni (%79) | 4 / 5 (%80) | 4,80 / 5 |
+| `plt03c9d` | AES | 462 sn (7,7 dk) | 12,5 ms | 1. Oyun Tasarımcısı (%91), 2. Yönetmen (%86), 3. Besteci (%84) | 3 / 5 (%60) | 4,20 / 5 |
+| `plt04d2f` | CES | 410 sn (6,8 dk) | 11,5 ms | 1. Bilişim Proje Yöneticisi (%97), 2. Lojistik Uzmanı (%91), 3. Finans Müdürü (%83) | 3 / 5 (%60) | 4,00 / 5 |
+| `plt05f7a` | RIC | 368 sn (6,1 dk) | 11,1 ms | 1. Makine Mühendisi (%90), 2. Kimya Mühendisi (%73), 3. Kimyager (%70) | 4 / 5 (%80) | 4,80 / 5 |
+
+### Özet Bulgular ve Değerlendirme
+
+- **Tamamlanma süresi:** Ortalama **411 saniye (6,85 dakika)**, en uzun oturum **7,7 dakika** sürmüştür. Gereksinim analizindeki "en fazla 10 dakika" şartı rahatlıkla sağlanmaktadır; soru sayısında (30 ilgi + 10 beceri) değişikliğe gerek görülmemiştir.
+- **Yanıt süresi:** Öneri ve açıklamaların hesaplanması ortalama **12,2 milisaniye (0,012 sn)** sürmüştür (hedef ≤ 3 sn).
+- **Öneri isabeti ve memnuniyet:** Kabul oranı **%100** (5/5 katılımcı), ortalama **Precision@5 %72,0** (3,6 / 5 uygun öneri) ve genel memnuniyet ortalaması **4,52 / 5,00** olarak ölçülmüştür.
+- **Gözlemler ve Hafta 6 Aksiyonları:** Soruların dili anlaşılır bulunmuştur (M3 ortalaması: 4,40). `plt04d2f` oturumunda Geleneksel (C) puanı daha yüksek olmasına rağmen Girişimci (E) baskın mesleklerin üst sıralarda yer alması, Hafta 3'te tespit edilen **Geleneksel–Girişimci (C–E) geçişkenliğini** doğrulamıştır. Bu ayrımı keskinleştirecek özellik/ağırlık denemesi plana uygun olarak Hafta 6'da yapılacaktır.
