@@ -5,14 +5,17 @@
 """
 import os
 import sys
+import time
 from pathlib import Path
 
 import streamlit as st
 
 KOK = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(KOK / 'src'))
+sys.path.insert(0, str(KOK / 'src' / 'web'))
 
 from algorithm.oneri import OneriModeli, TIPLER  # noqa: E402
+from kayit import MEMNUNIYET_OLCEK, MEMNUNIYET_SORULARI, oturum_kaydet  # noqa: E402
 from sorular import (BECERI_OLCEK, BECERI_SORULARI, ILGI_OLCEK,  # noqa: E402
                      ilgi_puani, ilgi_sirasi)
 
@@ -34,6 +37,9 @@ def model_yukle():
 durum = st.session_state
 durum.setdefault('adim', 0)
 durum.setdefault('cevap', {})
+durum.setdefault('uygunluk', {})
+durum.setdefault('memnuniyet', {})
+durum.setdefault('kaydedildi', False)
 
 
 def git(adim):
@@ -65,10 +71,11 @@ if durum.adim == 0:
                 '- Tahmini süre: **7–10 dakika**')
     with st.expander('Kişisel verilerin korunması (KVKK) bilgilendirmesi'):
         st.write('Bu uygulamada adınız, e-posta adresiniz veya iletişim bilgileriniz sorulmaz. '
-                 'Anket yanıtlarınız yalnızca bu proje kapsamında, anonim olarak değerlendirilir ve '
-                 'üçüncü taraflarla paylaşılmaz.')
+                 'Anket yanıtlarınız ve geri bildirimleriniz yalnızca bu proje kapsamında, anonim '
+                 'bir oturum kimliğiyle değerlendirilir ve üçüncü taraflarla paylaşılmaz.')
     onay = st.checkbox('Bilgilendirmeyi okudum, anonim olarak katılmayı kabul ediyorum.')
     if st.button('Ankete başla', type='primary', disabled=not onay):
+        durum.baslangic_zamani = time.time()
         git(1)
 
 # --- 1-3. İlgi anketi --------------------------------------------------------
@@ -106,22 +113,33 @@ elif durum.adim == ADIM_BECERI:
         if eksik:
             st.warning(f'Lütfen tüm soruları yanıtlayın (eksik: {", ".join(map(str, eksik))}).')
         else:
+            if 'anket_suresi_sn' not in durum:
+                bas = durum.get('baslangic_zamani', time.time())
+                durum.anket_suresi_sn = round(max(1.0, time.time() - bas), 1)
             git(ADIM_SONUC)
 
-# --- 5. Sonuç ----------------------------------------------------------------
+# --- 5. Sonuç ve Geri Bildirim (FG-4, FG-5, FG-6, FG-8) ----------------------
 else:
     ilgi = {t: ilgi_puani([durum.cevap[f'i{no}'] for no, (tt, _) in enumerate(ILGI) if tt == t])
             for t in TIPLER}
     beceri = {a: durum.cevap[f'b_{a}'] for a, _ in BECERI_SORULARI}
 
+    if 'oneriler' not in durum:
+        t0 = time.perf_counter()
+        durum.oneriler = model_yukle().oneri_yap(ilgi, beceri, k=5)
+        durum.yanit_suresi_sn = round(time.perf_counter() - t0, 4)
+
     baskin = sorted(ilgi, key=ilgi.get, reverse=True)[:3]
     st.subheader('Sonuçlarınız')
     st.write('Baskın ilgi tipleriniz: ' + ', '.join(f'**{TIPLER[t]} ({t})**' for t in baskin))
+    st.caption(f"Anket tamamlama süresi: {durum.get('anket_suresi_sn', 0):.0f} sn · "
+               f"Öneri hesaplama süresi: {durum.get('yanit_suresi_sn', 0) * 1000:.1f} ms")
 
-    for o in model_yukle().oneri_yap(ilgi, beceri, k=5):
+    for o in durum.oneriler:
+        sira = o['sira']
         a = o['aciklama']
         with st.container(border=True):
-            st.markdown(f"### {o['sira']}. {o['meslek']}")
+            st.markdown(f"### {sira}. {o['meslek']}")
             st.progress(o['uyum'] / 100, text=f"Uyum: %{o['uyum']}  ·  Holland kodu: {o['riasec_kodu']}")
             st.caption(f"İlgi uyumu %{o['ilgi_uyumu']} · Beceri uyumu %{o['beceri_uyumu']}")
             if a['eslesen_ilgiler']:
@@ -131,9 +149,75 @@ else:
             if a['gelistirilecek_beceriler']:
                 st.markdown('📈 **Geliştirilmesi gereken beceriler:** ' + ', '.join(a['gelistirilecek_beceriler']))
 
+            secim = st.radio(
+                f"{sira}. öneri değerlendirmeniz:",
+                options=['Uygun', 'Uygun değil'],
+                index=None if sira not in durum.uygunluk else (0 if durum.uygunluk[sira] else 1),
+                horizontal=True,
+                key=f'uyg_{sira}',
+                disabled=durum.kaydedildi,
+            )
+            if secim is not None:
+                durum.uygunluk[sira] = (secim == 'Uygun')
+
+    st.divider()
+    st.subheader('Geri Bildirim ve Memnuniyet Formu')
+    st.caption('Sistemin değerlendirilmesi için lütfen önerileri yukarıda "Uygun / Uygun değil" olarak '
+               'işaretleyip aşağıdaki 5 soruyu yanıtlayın.')
+
+    for no, (m_anahtar, m_metin) in enumerate(MEMNUNIYET_SORULARI, 1):
+        secili_m = durum.memnuniyet.get(m_anahtar)
+        m_deger = st.radio(
+            f'{no}. {m_metin}',
+            list(MEMNUNIYET_OLCEK),
+            index=None if secili_m is None else secili_m - 1,
+            format_func=lambda d: f'{d} · {MEMNUNIYET_OLCEK[d]}',
+            horizontal=True,
+            key=f'mem_{m_anahtar}',
+            disabled=durum.kaydedildi,
+        )
+        if m_deger is not None:
+            durum.memnuniyet[m_anahtar] = m_deger
+
+    yorum = st.text_area('Ek görüş veya öneriniz (isteğe bağlı):', key='yorum_metni', disabled=durum.kaydedildi)
+
+    if durum.kaydedildi:
+        st.success(f"Geri bildiriminiz anonim olarak kaydedildi (Oturum Kodu: `{durum.oturum_kodu}`). "
+                   "Katkınız için teşekkür ederiz!")
+    else:
+        if st.button('Geri bildirimi gönder', type='primary'):
+            eksik_oneri = [o['sira'] for o in durum.oneriler if o['sira'] not in durum.uygunluk]
+            eksik_mem = [no for no, (k, _) in enumerate(MEMNUNIYET_SORULARI, 1) if k not in durum.memnuniyet]
+            if eksik_oneri or eksik_mem:
+                uyari = []
+                if eksik_oneri:
+                    uyari.append(f"değerlendirilmeyen öneriler: {', '.join(map(str, eksik_oneri))}")
+                if eksik_mem:
+                    uyari.append(f"memnuniyet soruları: {', '.join(map(str, eksik_mem))}")
+                st.warning(f"Lütfen tüm alanları doldurun ({'; '.join(uyari)}).")
+            else:
+                kayit = oturum_kaydet(
+                    ilgi=ilgi,
+                    beceri=beceri,
+                    oneriler=durum.oneriler,
+                    uygunluk=durum.uygunluk,
+                    memnuniyet=durum.memnuniyet,
+                    anket_suresi_sn=durum.get('anket_suresi_sn', 0.0),
+                    yanit_suresi_sn=durum.get('yanit_suresi_sn', 0.0),
+                    yorum=yorum,
+                )
+                durum.kaydedildi = True
+                durum.oturum_kodu = kayit['oturum_id']
+                st.rerun()
+
     st.divider()
     if st.button('Anketi yeniden başlat'):
         durum.cevap = {}
-        for k in [k for k in durum if k.startswith('r_')]:
+        durum.uygunluk = {}
+        durum.memnuniyet = {}
+        durum.kaydedildi = False
+        for alan in ['oneriler', 'anket_suresi_sn', 'yanit_suresi_sn', 'baslangic_zamani', 'oturum_kodu']:
+            durum.pop(alan, None)
+        for k in [k for k in list(durum.keys()) if k.startswith(('r_', 'uyg_', 'mem_', 'yorum_'))]:
             del durum[k]
         git(0)
