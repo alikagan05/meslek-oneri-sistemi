@@ -73,9 +73,12 @@ if durum.adim == 0:
         st.write('Bu uygulamada adınız, e-posta adresiniz veya iletişim bilgileriniz sorulmaz. '
                  'Anket yanıtlarınız ve geri bildirimleriniz yalnızca bu proje kapsamında, anonim '
                  'bir oturum kimliğiyle değerlendirilir ve üçüncü taraflarla paylaşılmaz.')
+    katilimci = st.text_input('Katılımcı kodu (size bir kod verildiyse yazın, örn. K03; yoksa boş bırakın)',
+                              max_chars=3, key='katilimci_girdi')
     onay = st.checkbox('Bilgilendirmeyi okudum, anonim olarak katılmayı kabul ediyorum.')
     if st.button('Ankete başla', type='primary', disabled=not onay):
         durum.baslangic_zamani = time.time()
+        durum.katilimci_kodu = katilimci.strip().upper()
         git(1)
 
 # --- 1-3. İlgi anketi --------------------------------------------------------
@@ -184,6 +187,8 @@ else:
     if durum.kaydedildi:
         st.success(f"Geri bildiriminiz anonim olarak kaydedildi (Oturum Kodu: `{durum.oturum_kodu}`). "
                    "Katkınız için teşekkür ederiz!")
+        if os.environ.get('GITHUB_TOKEN') and not durum.get('uzak_kayit'):
+            st.warning('Kaydınız kalıcı depoya aktarılamadı. Lütfen oturum kodunuzu test koordinatörüne bildirin.')
     else:
         if st.button('Geri bildirimi gönder', type='primary'):
             eksik_oneri = [o['sira'] for o in durum.oneriler if o['sira'] not in durum.uygunluk]
@@ -205,9 +210,11 @@ else:
                     anket_suresi_sn=durum.get('anket_suresi_sn', 0.0),
                     yanit_suresi_sn=durum.get('yanit_suresi_sn', 0.0),
                     yorum=yorum,
+                    katilimci_kodu=durum.get('katilimci_kodu', ''),
                 )
                 durum.kaydedildi = True
                 durum.oturum_kodu = kayit['oturum_id']
+                durum.uzak_kayit = kayit['uzak_kayit_basarili']
                 st.rerun()
 
     st.divider()
@@ -216,8 +223,9 @@ else:
         durum.uygunluk = {}
         durum.memnuniyet = {}
         durum.kaydedildi = False
-        for alan in ['oneriler', 'anket_suresi_sn', 'yanit_suresi_sn', 'baslangic_zamani', 'oturum_kodu']:
+        for alan in ['oneriler', 'anket_suresi_sn', 'yanit_suresi_sn', 'baslangic_zamani', 'oturum_kodu',
+                     'katilimci_kodu', 'uzak_kayit']:
             durum.pop(alan, None)
-        for k in [k for k in list(durum.keys()) if k.startswith(('r_', 'uyg_', 'mem_', 'yorum_'))]:
+        for k in [k for k in list(durum.keys()) if k.startswith(('r_', 'uyg_', 'mem_', 'yorum_', 'katilimci_girdi'))]:
             del durum[k]
         git(0)

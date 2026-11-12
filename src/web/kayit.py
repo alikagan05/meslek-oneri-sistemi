@@ -1,10 +1,15 @@
 """Geri bildirim ve anonim oturum kayıt modülü (FG-6, FG-8).
 
 Sorumlu: Mehmet Akif DEMİRELLİ (Hafta 5 — Geri bildirim ekranı ve anonim kayıt yapısı)
+Hafta 6: Kayıtların GitHub'a kalıcı yazılması ve katılımcı kodu
 """
+import base64
 from datetime import datetime
 import json
+import os
 from pathlib import Path
+import re
+import urllib.request
 import uuid
 
 KOK = Path(__file__).resolve().parents[2]
@@ -27,6 +32,45 @@ MEMNUNIYET_OLCEK = {
 }
 
 
+KATILIMCI_KODU_DESENI = re.compile(r'^K\d{2}$')
+
+
+def github_kaydet(kayit: dict, token: str = None, repo: str = None, dal: str = None) -> bool:
+    """Hafta 6: Oturum kaydını GitHub deposuna ayrı bir JSON dosyası olarak yazar.
+
+    Streamlit Community Cloud'da uygulamanın yazdığı dosyalar kalıcı değildir (uygulama yeniden
+    başlayınca silinir). Bu yüzden her oturum, kullanıcı testi için ayrılmış bir branch'e
+    (varsayılan: test-kayitlari) data/kullanici_testi/<tarih>_<oturum_id>.json olarak yazılır.
+    Her oturum ayrı dosya olduğu için aynı anda gelen kayıtlar birbirini ezmez.
+
+    Ayarlar Streamlit "Secrets" bölümünden ortam değişkeni olarak okunur:
+        GITHUB_TOKEN, GITHUB_REPO (örn. alikagan05/meslek-oneri-sistemi), GITHUB_BRANCH
+    Ayar yoksa (örneğin bilgisayarda çalışırken) hiçbir şey yapmaz ve False döndürür.
+    """
+    token = token or os.environ.get('GITHUB_TOKEN')
+    repo = repo or os.environ.get('GITHUB_REPO')
+    dal = dal or os.environ.get('GITHUB_BRANCH', 'test-kayitlari')
+    if not token or not repo:
+        return False
+
+    yol = f"data/kullanici_testi/{kayit['tarih'][:10]}_{kayit['oturum_id']}.json"
+    icerik = json.dumps(kayit, ensure_ascii=False, indent=2).encode('utf-8')
+    govde = json.dumps({
+        'message': f"Kullanıcı testi oturumu {kayit['oturum_id']}",
+        'content': base64.b64encode(icerik).decode('ascii'),
+        'branch': dal,
+    }).encode('utf-8')
+    istek = urllib.request.Request(
+        f'https://api.github.com/repos/{repo}/contents/{yol}', data=govde, method='PUT',
+        headers={'Authorization': f'Bearer {token}', 'Accept': 'application/vnd.github+json',
+                 'User-Agent': 'meslek-oneri-sistemi'})
+    try:
+        with urllib.request.urlopen(istek, timeout=10) as yanit:
+            return yanit.status in (200, 201)
+    except Exception:
+        return False
+
+
 def oturum_kaydet(
     ilgi: dict,
     beceri: dict,
@@ -39,6 +83,8 @@ def oturum_kaydet(
     dosya_yolu: Path = VARSAYILAN_KAYIT_YOLU,
     oturum_id: str = None,
     tarih: str = None,
+    katilimci_kodu: str = '',
+    uzak_kayit: bool = True,
 ) -> dict:
     """Kullanıcı oturumunu KVKK'ya uygun olarak kişisel veri içermeden JSONL dosyasına kaydeder."""
     dosya_yolu = Path(dosya_yolu)
@@ -68,8 +114,13 @@ def oturum_kaydet(
     m_ort = round(sum(m_degerler) / len(m_degerler), 2) if m_degerler else 0.0
     baskin = sorted(ilgi, key=ilgi.get, reverse=True)[:3]
 
+    katilimci_kodu = (katilimci_kodu or '').strip().upper()
+    if katilimci_kodu and not KATILIMCI_KODU_DESENI.match(katilimci_kodu):
+        katilimci_kodu = ''   # geçersiz kod kaydedilmez (yalnızca K01, K02 ... biçimi)
+
     kayit = {
         'oturum_id': oturum_id or uuid.uuid4().hex[:8],
+        'katilimci_kodu': katilimci_kodu,
         'tarih': tarih or datetime.now().isoformat(timespec='seconds'),
         'anket_suresi_sn': round(float(anket_suresi_sn), 1),
         'yanit_suresi_sn': round(float(yanit_suresi_sn), 4),
@@ -88,7 +139,9 @@ def oturum_kaydet(
     with open(dosya_yolu, 'a', encoding='utf-8') as f:
         f.write(json.dumps(kayit, ensure_ascii=False) + '\n')
 
-    return kayit
+    sonuc = dict(kayit)
+    sonuc['uzak_kayit_basarili'] = github_kaydet(kayit) if uzak_kayit else False
+    return sonuc
 
 
 def kayitlari_oku(dosya_yolu: Path = VARSAYILAN_KAYIT_YOLU) -> list:
