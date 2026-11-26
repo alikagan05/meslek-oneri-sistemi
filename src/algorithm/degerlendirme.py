@@ -1,6 +1,6 @@
 """Pilot ve kullanıcı testi verilerini değerlendirme modülü (İP6).
 
-Sorumlu: Ali Kağan AKDEMİR (Hafta 5 — Pilot analizi ve kullanıcı testi değerlendirme altyapısı)
+Sorumlu: Ali Kağan AKDEMİR (Hafta 5–8 — Pilot analizi, 24 kişilik kullanıcı testi ve t-testi değerlendirmesi)
 """
 import json
 from pathlib import Path
@@ -8,6 +8,16 @@ import numpy as np
 
 KOK = Path(__file__).resolve().parents[2]
 VARSAYILAN_KAYIT_YOLU = KOK / 'data' / 'geri_bildirimler.jsonl'
+
+FAKULTE_GRUPLARI = {
+    'Mühendislik (K01–K04)': {'K01', 'K02', 'K03', 'K04'},
+    'Fen Fakültesi (K05–K07)': {'K05', 'K06', 'K07'},
+    'İİBF (K08–K10)': {'K08', 'K09', 'K10'},
+    'Eğitim ve İnsani Bilimler (K11–K14)': {'K11', 'K12', 'K13', 'K14'},
+    'Mimarlık, Sanat ve İletişim (K15–K17)': {'K15', 'K16', 'K17'},
+    'Sağlık Bilimleri (K18–K20)': {'K18', 'K19', 'K20'},
+    'İş Arayan Yeni Mezunlar (K21–K24)': {'K21', 'K22', 'K23', 'K24'},
+}
 
 
 def oturumlari_yukle(dosya_yolu=VARSAYILAN_KAYIT_YOLU) -> list:
@@ -58,6 +68,23 @@ def test_ozeti_hesapla(oturumlar: list) -> dict:
         'ortalama_yanit_suresi_sn': round(float(np.mean(yanit_sn)), 4),
         'max_yanit_suresi_sn': round(float(np.max(yanit_sn)), 4),
     }
+
+
+def grup_bazli_ozet_hesapla(oturumlar: list) -> dict:
+    """Katılımcı kodlarına (K01–K24) göre fakülte/bölüm grubu bazında Precision@5 ve memnuniyet özeti üretir."""
+    sonuc = {}
+    for grup_adi, kodlar in FAKULTE_GRUPLARI.items():
+        alt = [o for o in oturumlar if o.get('katilimci_kodu') in kodlar]
+        if alt:
+            oz = test_ozeti_hesapla(alt)
+            sonuc[grup_adi] = {
+                'katilimci_sayisi': oz['katilimci_sayisi'],
+                'kabul_orani': oz['kabul_orani'],
+                'precision_at_5': oz['precision_at_5'],
+                'memnuniyet_ortalamasi': oz['memnuniyet_ortalamasi'],
+                'ortalama_anket_suresi_dk': oz['ortalama_anket_suresi_dk'],
+            }
+    return sonuc
 
 
 def eslestirilmis_t_testi(skor_a: list, skor_b: list) -> dict:

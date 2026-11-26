@@ -1,4 +1,4 @@
-"""Meslek öneri sistemi birim testleri (Hafta 5).
+"""Meslek öneri sistemi birim testleri (Hafta 5–8).
 
 Sorumlu: Ali Kağan AKDEMİR (İP4 & İP6)
 """
@@ -11,7 +11,12 @@ KOK = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(KOK / 'src'))
 sys.path.insert(0, str(KOK / 'src' / 'web'))
 
-from algorithm.degerlendirme import eslestirilmis_t_testi, oturumlari_yukle, test_ozeti_hesapla  # noqa: E402
+from algorithm.degerlendirme import (  # noqa: E402
+    eslestirilmis_t_testi,
+    grup_bazli_ozet_hesapla,
+    oturumlari_yukle,
+    test_ozeti_hesapla,
+)
 from algorithm.oneri import OneriModeli  # noqa: E402
 from algorithm.veri_yonetimi import meslek_dogrula, riasec_kodu_hesapla  # noqa: E402
 from kayit import oturum_kaydet  # noqa: E402
@@ -32,7 +37,7 @@ class TestMeslekOneriSistemi(unittest.TestCase):
     def test_oneri_ve_aciklama_yapisi(self):
         ilgi = {'R': 4.0, 'I': 6.7, 'A': 2.0, 'S': 2.5, 'E': 3.0, 'C': 5.2}
         beceri = {a: 4 for a, _ in BECERI_SORULARI}
-        oneriler = self.model.oneri_yap(ilgi, beceri, k=5)
+        oneriler = self.model.oneri_yap(ilgi, beceri, k=5, ce_duzeltme=True)
         self.assertEqual(len(oneriler), 5)
         self.assertEqual([o['sira'] for o in oneriler], [1, 2, 3, 4, 5])
         self.assertGreaterEqual(oneriler[0]['uyum'], oneriler[-1]['uyum'])
@@ -40,6 +45,20 @@ class TestMeslekOneriSistemi(unittest.TestCase):
             self.assertIn('eslesen_ilgiler', o['aciklama'])
             self.assertIn('eslesen_beceriler', o['aciklama'])
             self.assertIn('gelistirilecek_beceriler', o['aciklama'])
+            self.assertIn('ozet_metin', o['aciklama'])
+            self.assertTrue(len(o['aciklama']['ozet_metin']) > 10)
+
+    def test_ce_ayrimi_duzen_odakli_profilde_c_skorunu_artirir(self):
+        ilgi = {'R': 2.0, 'I': 4.0, 'A': 2.0, 'S': 3.5, 'E': 5.8, 'C': 6.4}
+        beceri = {
+            'analitik': 4, 'matematik': 4, 'bilim': 1, 'teknoloji': 2, 'iletisim': 3,
+            'sosyal': 2, 'ogretme': 2, 'yonetim': 2, 'teknik': 1, 'duzen': 5,
+        }
+        duzeltme = self.model._ce_ayrim_duzeltmesi(ilgi, beceri)
+        baskin_c = self.model.meslekler['riasec_kodu'].str[0] == 'C'
+        baskin_e = self.model.meslekler['riasec_kodu'].str[0] == 'E'
+        self.assertGreater(duzeltme[baskin_c].mean(), 0.0)
+        self.assertLess(duzeltme[baskin_e].mean(), 0.0)
 
     def test_anket_soru_sirasi_ve_puanlama(self):
         sira = ilgi_sirasi()
@@ -65,6 +84,8 @@ class TestMeslekOneriSistemi(unittest.TestCase):
                 yanit_suresi_sn=0.015,
                 yorum='Test oturumu',
                 dosya_yolu=yol,
+                katilimci_kodu='K01',
+                uzak_kayit=False,
             )
             oturumlar = oturumlari_yukle(yol)
             self.assertEqual(len(oturumlar), 1)
@@ -72,6 +93,8 @@ class TestMeslekOneriSistemi(unittest.TestCase):
             self.assertEqual(ozet['kabul_orani'], 1.0)
             self.assertAlmostEqual(ozet['precision_at_5'], 0.6)
             self.assertAlmostEqual(ozet['memnuniyet_ortalamasi'], 4.8)
+            gruplar = grup_bazli_ozet_hesapla(oturumlar)
+            self.assertIn('Mühendislik (K01–K04)', gruplar)
 
     def test_yonetici_veri_dogrulama(self):
         kod = riasec_kodu_hesapla({'R': 2.0, 'I': 6.8, 'A': 4.5, 'S': 1.5, 'E': 3.0, 'C': 5.2})

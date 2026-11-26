@@ -14,12 +14,26 @@ KOK = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(KOK / 'src'))
 sys.path.insert(0, str(KOK / 'src' / 'web'))
 
-from algorithm.oneri import OneriModeli, TIPLER  # noqa: E402
-from kayit import MEMNUNIYET_OLCEK, MEMNUNIYET_SORULARI, oturum_kaydet  # noqa: E402
+from algorithm.oneri import BECERI_ADLARI, OneriModeli, TIPLER  # noqa: E402
+from algorithm.veri_yonetimi import (  # noqa: E402
+    esitlik_kontrol,
+    meslek_ekle,
+    meslek_guncelle,
+    meslek_listele,
+    model_paketini_esitle,
+    yedek_al,
+)
+from kayit import (  # noqa: E402
+    MEMNUNIYET_OLCEK,
+    MEMNUNIYET_SORULARI,
+    VARSAYILAN_KAYIT_YOLU,
+    oturum_kaydet,
+)
 from sorular import (BECERI_OLCEK, BECERI_SORULARI, ILGI_OLCEK,  # noqa: E402
                      ilgi_puani, ilgi_sirasi)
 
 MODEL_YOLU = os.environ.get('MODEL_YOLU', str(KOK / 'models' / 'meslek_oneri_modeli.joblib'))
+YONETICI_SIFRE = os.environ.get('YONETICI_SIFRE', 'admin123')
 SAYFA_BASINA = 10
 ILGI = ilgi_sirasi()
 ILGI_SAYFA = len(ILGI) // SAYFA_BASINA          # 3 sayfa ilgi sorusu
@@ -60,6 +74,67 @@ def ilerleme():
     st.progress(len(durum.cevap) / toplam, text=f'{len(durum.cevap)} / {toplam} soru')
 
 
+def yonetici_paneli_ciz():
+    with st.sidebar.expander('🔐 Yönetici Paneli (FG-7)', expanded=False):
+        sifre = st.text_input('Yönetici şifresi', type='password', key='yon_sifre')
+        if not sifre:
+            st.caption('Meslek yönetimi ve kayıt indirme için yönetici şifresini girin.')
+            return
+        if sifre != YONETICI_SIFRE:
+            st.error('Yetkisiz erişim: Şifre hatalı.')
+            return
+
+        kontrol = esitlik_kontrol()
+        st.success(f"Aktif meslek: {kontrol['model_sayisi']} · Eşitlik: {'✅' if kontrol['esit_mi'] else '⚠️'}")
+        sekme = st.selectbox('İşlem seçin', ['Meslek Listesi', 'Yeni Meslek Ekle', 'Meslek Güncelle', 'Yedek ve Kayıtlar'])
+
+        if sekme == 'Meslek Listesi':
+            st.dataframe(meslek_listele(), use_container_width=True, hide_index=True)
+        elif sekme == 'Yeni Meslek Ekle':
+            y_kod = st.text_input('Meslek Kodu (örn. TR-0001.00)')
+            y_ad = st.text_input('Türkçe Meslek Adı')
+            y_ing = st.text_input('İngilizce Ad / Başlık (isteğe bağlı)')
+            st.caption('İlgi Puanları (1,0 – 7,0)')
+            y_ilgi = {f'ilgi_{t}': st.slider(f'{TIPLER[t]} ({t})', 1.0, 7.0, 4.0, 0.1, key=f'yi_{t}') for t in TIPLER}
+            st.caption('Beceri Düzeyleri (1,0 – 5,0)')
+            y_bec = {f'beceri_{k}': st.slider(v, 1.0, 5.0, 3.0, 0.1, key=f'yb_{k}') for k, v in BECERI_ADLARI.items()}
+            if st.button('Mesleği Kaydet ve Eşitle'):
+                try:
+                    yedek_al()
+                    meslek_ekle({'O*NET-SOC Code': y_kod, 'meslek_adi_tr': y_ad, 'Title': y_ing or y_ad, **y_ilgi, **y_bec})
+                    model_paketini_esitle()
+                    model_yukle.clear()
+                    st.success(f'{y_ad} başarıyla eklendi ve modelle eşitlendi.')
+                except Exception as exc:
+                    st.error(str(exc))
+        elif sekme == 'Meslek Güncelle':
+            df_m = meslek_listele()
+            secilen_kod = st.selectbox('Güncellenecek meslek', list(df_m['O*NET-SOC Code']))
+            mevcut_ad = df_m.loc[df_m['O*NET-SOC Code'] == secilen_kod, 'meslek_adi_tr'].iloc[0]
+            guncel_ad = st.text_input('Yeni Türkçe Ad', value=mevcut_ad)
+            if st.button('Güncellemeyi Uygula'):
+                try:
+                    yedek_al()
+                    meslek_guncelle(secilen_kod, {'meslek_adi_tr': guncel_ad})
+                    model_paketini_esitle()
+                    model_yukle.clear()
+                    st.success('Meslek güncellendi ve model paketi eşitlendi.')
+                except Exception as exc:
+                    st.error(str(exc))
+        else:
+            if st.button('Manuel Yedek Al'):
+                yol = yedek_al()
+                st.info(f'Yedek oluşturuldu: {yol.name}')
+            if VARSAYILAN_KAYIT_YOLU.exists():
+                st.download_button(
+                    'Test Kayıtlarını İndir (.jsonl)',
+                    data=VARSAYILAN_KAYIT_YOLU.read_bytes(),
+                    file_name='geri_bildirimler.jsonl',
+                    mime='application/jsonl',
+                )
+
+
+yonetici_paneli_ciz()
 st.title('🧭 Meslek Öneri Sistemi')
 
 # --- 0. Giriş ---------------------------------------------------------------
@@ -129,7 +204,7 @@ else:
 
     if 'oneriler' not in durum:
         t0 = time.perf_counter()
-        durum.oneriler = model_yukle().oneri_yap(ilgi, beceri, k=5)
+        durum.oneriler = model_yukle().oneri_yap(ilgi, beceri, k=5, ce_duzeltme=True)
         durum.yanit_suresi_sn = round(time.perf_counter() - t0, 4)
 
     baskin = sorted(ilgi, key=ilgi.get, reverse=True)[:3]
@@ -145,6 +220,8 @@ else:
             st.markdown(f"### {sira}. {o['meslek']}")
             st.progress(o['uyum'] / 100, text=f"Uyum: %{o['uyum']}  ·  Holland kodu: {o['riasec_kodu']}")
             st.caption(f"İlgi uyumu %{o['ilgi_uyumu']} · Beceri uyumu %{o['beceri_uyumu']}")
+            if a.get('ozet_metin'):
+                st.caption(f"💡 {a['ozet_metin']}")
             if a['eslesen_ilgiler']:
                 st.markdown('✅ **Eşleşen ilgiler:** ' + ', '.join(a['eslesen_ilgiler']))
             if a['eslesen_beceriler']:
