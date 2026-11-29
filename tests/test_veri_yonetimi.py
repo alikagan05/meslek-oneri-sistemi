@@ -1,12 +1,9 @@
-"""Yönetici veri yapısı, model eşitleme ve yedekleme birim testleri (Hafta 6).
-
-Sorumlu: Abdulkadir YILDIZ (İP2 — FG-7 veri yönetimi)
-"""
 from pathlib import Path
 import shutil
 import sys
 import tempfile
 import unittest
+import pandas as pd
 
 KOK = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(KOK / 'src'))
@@ -49,6 +46,7 @@ class TestVeriYonetimi(unittest.TestCase):
         shutil.copy2(KOK / 'data' / 'meslekler_tr.csv', self.tr_csv)
         shutil.copy2(KOK / 'data' / 'meslekler.csv', self.tam_csv)
         shutil.copy2(KOK / 'models' / 'meslek_oneri_modeli.joblib', self.model_yolu)
+        self.n = len(pd.read_csv(self.tr_csv))   # mevcut meslek sayısı (108, 126 ...)
 
     def tearDown(self):
         self.tmp.cleanup()
@@ -56,12 +54,12 @@ class TestVeriYonetimi(unittest.TestCase):
     def test_1_uc_kaynagin_baslangic_esitligi(self):
         durum = esitlik_kontrol(self.tr_csv, self.tam_csv, self.model_yolu)
         self.assertTrue(durum['esit_mi'])
-        self.assertEqual(durum['tr_sayisi'], 108)
+        self.assertEqual(durum['tr_sayisi'], self.n)
 
     def test_2_meslek_ekle_iki_csvye_yazar_ve_riasec_hesaplar(self):
         kayit = ornek_yeni_meslek()
         df_tr = meslek_ekle(kayit, csv_yolu=self.tr_csv, tam_csv_yolu=self.tam_csv)
-        self.assertEqual(len(df_tr), 109)
+        self.assertEqual(len(df_tr), self.n + 1)
         eklenen = df_tr[df_tr['O*NET-SOC Code'] == 'TR-0001.00'].iloc[0]
         self.assertEqual(eklenen['riasec_kodu'], 'ICR')
 
@@ -81,7 +79,7 @@ class TestVeriYonetimi(unittest.TestCase):
         model_paketini_esitle(self.tam_csv, self.model_yolu)
         durum = esitlik_kontrol(self.tr_csv, self.tam_csv, self.model_yolu)
         self.assertTrue(durum['esit_mi'])
-        self.assertEqual(durum['model_sayisi'], 109)
+        self.assertEqual(durum['model_sayisi'], self.n + 1)
 
         model = OneriModeli(str(self.model_yolu))
         ilgi = {'R': 4.2, 'I': 7.0, 'A': 2.0, 'S': 1.8, 'E': 2.5, 'C': 5.5}
@@ -107,12 +105,12 @@ class TestVeriYonetimi(unittest.TestCase):
     def test_7_yedekleme_ve_geri_yukleme(self):
         yedek_yolu = yedek_al(self.tr_csv, self.tam_csv, self.model_yolu, self.yedek_klasoru)
         meslek_ekle(ornek_yeni_meslek(), csv_yolu=self.tr_csv, tam_csv_yolu=self.tam_csv)
-        self.assertEqual(esitlik_kontrol(self.tr_csv, self.tam_csv, self.model_yolu)['tr_sayisi'], 109)
+        self.assertEqual(esitlik_kontrol(self.tr_csv, self.tam_csv, self.model_yolu)['tr_sayisi'], self.n + 1)
 
         yedekten_geri_yukle(yedek_yolu, self.tr_csv, self.tam_csv, self.model_yolu, self.yedek_klasoru)
         durum = esitlik_kontrol(self.tr_csv, self.tam_csv, self.model_yolu)
         self.assertTrue(durum['esit_mi'])
-        self.assertEqual(durum['tr_sayisi'], 108)
+        self.assertEqual(durum['tr_sayisi'], self.n)
 
 
 if __name__ == '__main__':
