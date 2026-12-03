@@ -105,6 +105,7 @@ class OneriModeli:
             oneriler.append({
                 'sira': sira,
                 'meslek': m['meslek_adi_tr'],
+                'meslek_en': m.get('Title', m['meslek_adi_tr']),
                 'riasec_kodu': m['riasec_kodu'],
                 'uyum': round(float(skor[i]) * 100),
                 'ilgi_uyumu': round(float(ilgi_b[0, i]) * 100),

@@ -9,6 +9,7 @@ import time
 from pathlib import Path
 
 import streamlit as st
+import streamlit.components.v1 as components
 
 KOK = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(KOK / 'src'))
@@ -23,6 +24,7 @@ from algorithm.veri_yonetimi import (  # noqa: E402
     model_paketini_esitle,
     yedek_al,
 )
+from ilanlar import ilan_linkleri  # noqa: E402
 from kayit import (  # noqa: E402
     MEMNUNIYET_OLCEK,
     MEMNUNIYET_SORULARI,
@@ -57,16 +59,74 @@ durum.setdefault('kaydedildi', False)
 
 
 def git(adim):
+    """Sayfa değiştirir; yeni sayfa en üstten açılır ve eski boş soru işaretleri temizlenir."""
     durum.adim = adim
+    durum.eksikler = set()
+    durum.kaydir = 'ust'
     st.rerun()
 
 
+def eksikleri_goster(eksik_anahtarlar):
+    """Boş soruları işaretler ve sayfayı ilk boş soruya kaydırır."""
+    durum.eksikler = set(eksik_anahtarlar)
+    durum.kaydir = f'soru-{eksik_anahtarlar[0]}'
+    st.rerun()
+
+
+def capa(anahtar):
+    """Sayfanın kaydırılabileceği görünmez işaret (boş soruya gitmek için)."""
+    st.markdown(f'<div id="soru-{anahtar}"></div>', unsafe_allow_html=True)
+
+
+def eksik_isareti(anahtar, dolu, metin='Bu soru boş, lütfen bir seçenek işaretleyin.'):
+    if not dolu and anahtar in durum.get('eksikler', set()):
+        st.markdown(f':red[⚠️ **{metin}**]')
+
+
+def kaydirma_uygula():
+    """İstenen kaydırmayı tarayıcıda yapar: 'ust' = sayfa başı, 'soru-..' = ilgili soru."""
+    hedef = durum.pop('kaydir', None)
+    if not hedef:
+        return
+    durum.kaydirma_no = durum.get('kaydirma_no', 0) + 1
+    betik = f"""
+        <script>
+        // {durum.kaydirma_no}
+        const d = window.parent.document;
+        function kaydir() {{
+            if ('{hedef}' === 'ust') {{
+                ['[data-testid="stMain"]', 'section.main', '[data-testid="stAppViewContainer"]']
+                    .forEach(s => {{ const e = d.querySelector(s); if (e) e.scrollTo(0, 0); }});
+                window.parent.scrollTo(0, 0);
+            }} else {{
+                const e = d.getElementById('{hedef}');
+                if (e) e.scrollIntoView({{block: 'center'}});
+            }}
+        }}
+        setTimeout(kaydir, 150);
+        setTimeout(kaydir, 600);
+        </script>"""
+    if hasattr(st, 'iframe'):          # yeni Streamlit sürümleri
+        st.iframe(betik, height=1)
+    else:                              # eski sürümler
+        components.html(betik, height=0)
+
+
 def soru(anahtar, metin, olcek):
+    capa(anahtar)
     secili = durum.cevap.get(anahtar)
     deger = st.radio(metin, list(olcek), index=None if secili is None else secili - 1,
                      format_func=lambda d: f'{d} · {olcek[d]}', horizontal=True, key=f'r_{anahtar}')
     if deger is not None:
         durum.cevap[anahtar] = deger
+    eksik_isareti(anahtar, deger is not None)
+
+
+def eksik_mesaji(baslik, numaralar):
+    """Butonun üstünde, hangi numaraların boş olduğunu söyleyen mesaj."""
+    if numaralar:
+        st.error(f"⚠️ {baslik}: **{', '.join(map(str, numaralar))}**. "
+                 "Boş olanlar kırmızıyla işaretlendi; doldurduktan sonra tekrar deneyin.")
 
 
 def ilerleme():
@@ -167,12 +227,13 @@ elif 1 <= durum.adim <= ILGI_SAYFA:
     for no, (_, metin) in sorular:
         soru(f'i{no}', f'{no + 1}. {metin}', ILGI_OLCEK)
     eksik = [no for no, _ in sorular if f'i{no}' not in durum.cevap]
+    eksik_mesaji('Şu sorular boş', [no + 1 for no in eksik if f'i{no}' in durum.get('eksikler', set())])
     geri, ileri = st.columns(2)
     if geri.button('← Geri'):
         git(durum.adim - 1)
     if ileri.button('İleri →', type='primary'):
         if eksik:
-            st.warning(f'Lütfen tüm soruları yanıtlayın (eksik: {", ".join(str(n + 1) for n in eksik)}).')
+            eksikleri_goster([f'i{no}' for no in eksik])
         else:
             git(durum.adim + 1)
 
@@ -183,13 +244,14 @@ elif durum.adim == ADIM_BECERI:
     ilerleme()
     for no, (anahtar, metin) in enumerate(BECERI_SORULARI, 1):
         soru(f'b_{anahtar}', f'{no}. {metin}', BECERI_OLCEK)
-    eksik = [no for no, (a, _) in enumerate(BECERI_SORULARI, 1) if f'b_{a}' not in durum.cevap]
+    eksik = [(no, f'b_{a}') for no, (a, _) in enumerate(BECERI_SORULARI, 1) if f'b_{a}' not in durum.cevap]
+    eksik_mesaji('Şu sorular boş', [no for no, k in eksik if k in durum.get('eksikler', set())])
     geri, ileri = st.columns(2)
     if geri.button('← Geri'):
         git(durum.adim - 1)
     if ileri.button('Sonuçları göster', type='primary'):
         if eksik:
-            st.warning(f'Lütfen tüm soruları yanıtlayın (eksik: {", ".join(map(str, eksik))}).')
+            eksikleri_goster([k for _, k in eksik])
         else:
             if 'anket_suresi_sn' not in durum:
                 bas = durum.get('baslangic_zamani', time.time())
@@ -229,6 +291,11 @@ else:
             if a['gelistirilecek_beceriler']:
                 st.markdown('📈 **Geliştirilmesi gereken beceriler:** ' + ', '.join(a['gelistirilecek_beceriler']))
 
+            st.markdown('💼 **Bu meslek için iş ilanlarına bakın:**')
+            for kolon, (site, link) in zip(st.columns(3), ilan_linkleri(o['meslek'], o.get('meslek_en')).items()):
+                kolon.link_button(f"🔗 {site}", link)
+
+            capa(f'uyg_{sira}')
             secim = st.radio(
                 f"{sira}. öneri değerlendirmeniz:",
                 options=['Uygun', 'Uygun değil'],
@@ -239,6 +306,8 @@ else:
             )
             if secim is not None:
                 durum.uygunluk[sira] = (secim == 'Uygun')
+            eksik_isareti(f'uyg_{sira}', secim is not None,
+                          'Bu öneriyi "Uygun" veya "Uygun değil" olarak işaretleyin.')
 
     st.divider()
     st.subheader('Geri Bildirim ve Memnuniyet Formu')
@@ -247,6 +316,7 @@ else:
 
     for no, (m_anahtar, m_metin) in enumerate(MEMNUNIYET_SORULARI, 1):
         secili_m = durum.memnuniyet.get(m_anahtar)
+        capa(f'mem_{m_anahtar}')
         m_deger = st.radio(
             f'{no}. {m_metin}',
             list(MEMNUNIYET_OLCEK),
@@ -258,6 +328,7 @@ else:
         )
         if m_deger is not None:
             durum.memnuniyet[m_anahtar] = m_deger
+        eksik_isareti(f'mem_{m_anahtar}', m_deger is not None)
 
     yorum = st.text_area('Ek görüş veya öneriniz (isteğe bağlı):', key='yorum_metni', disabled=durum.kaydedildi)
 
@@ -267,16 +338,14 @@ else:
         if os.environ.get('GITHUB_TOKEN') and not durum.get('uzak_kayit'):
             st.warning('Kaydınız kalıcı depoya aktarılamadı. Lütfen oturum kodunuzu test koordinatörüne bildirin.')
     else:
+        eksik_oneri = [o['sira'] for o in durum.oneriler if o['sira'] not in durum.uygunluk]
+        eksik_mem = [(no, k) for no, (k, _) in enumerate(MEMNUNIYET_SORULARI, 1) if k not in durum.memnuniyet]
+        isaretli = durum.get('eksikler', set())
+        eksik_mesaji('Değerlendirilmeyen öneriler', [s for s in eksik_oneri if f'uyg_{s}' in isaretli])
+        eksik_mesaji('Boş memnuniyet soruları', [no for no, k in eksik_mem if f'mem_{k}' in isaretli])
         if st.button('Geri bildirimi gönder', type='primary'):
-            eksik_oneri = [o['sira'] for o in durum.oneriler if o['sira'] not in durum.uygunluk]
-            eksik_mem = [no for no, (k, _) in enumerate(MEMNUNIYET_SORULARI, 1) if k not in durum.memnuniyet]
             if eksik_oneri or eksik_mem:
-                uyari = []
-                if eksik_oneri:
-                    uyari.append(f"değerlendirilmeyen öneriler: {', '.join(map(str, eksik_oneri))}")
-                if eksik_mem:
-                    uyari.append(f"memnuniyet soruları: {', '.join(map(str, eksik_mem))}")
-                st.warning(f"Lütfen tüm alanları doldurun ({'; '.join(uyari)}).")
+                eksikleri_goster([f'uyg_{s}' for s in eksik_oneri] + [f'mem_{k}' for _, k in eksik_mem])
             else:
                 kayit = oturum_kaydet(
                     ilgi=ilgi,
@@ -301,8 +370,10 @@ else:
         durum.memnuniyet = {}
         durum.kaydedildi = False
         for alan in ['oneriler', 'anket_suresi_sn', 'yanit_suresi_sn', 'baslangic_zamani', 'oturum_kodu',
-                     'katilimci_kodu', 'uzak_kayit']:
+                     'katilimci_kodu', 'uzak_kayit', 'eksikler']:
             durum.pop(alan, None)
         for k in [k for k in list(durum.keys()) if k.startswith(('r_', 'uyg_', 'mem_', 'yorum_', 'katilimci_girdi'))]:
             del durum[k]
         git(0)
+
+kaydirma_uygula()
