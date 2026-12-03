@@ -82,6 +82,23 @@ class TestKaliciKayit(unittest.TestCase):
         sonuc = ornek_oturum(self.yol, katilimci_kodu='Ahmet', uzak_kayit=False)
         self.assertEqual(sonuc['katilimci_kodu'], '')
 
+    def test_otomatik_kayit_ve_ayni_oturumun_guncellenmesi(self):
+        ilk = kayit.oturum_kaydet(
+            ilgi={'R': 4, 'I': 6, 'A': 2, 'S': 2, 'E': 3, 'C': 5}, beceri={'analitik': 4},
+            oneriler=ONERILER, uygunluk={}, memnuniyet={},
+            anket_suresi_sn=350, yanit_suresi_sn=0.01, dosya_yolu=self.yol,
+            oturum_id='oto12345', uzak_kayit=False)
+        self.assertFalse(ilk['geri_bildirim_verildi'])
+        self.assertIsNone(ilk['precision_at_5'])
+        self.assertEqual(len(kayit.kayitlari_oku(self.yol)), 1)
+
+        guncel = ornek_oturum(self.yol, oturum_id='oto12345', uzak_kayit=False)
+        self.assertTrue(guncel['geri_bildirim_verildi'])
+        self.assertAlmostEqual(guncel['precision_at_5'], 0.6)
+        okunan = kayit.kayitlari_oku(self.yol)
+        self.assertEqual(len(okunan), 1)
+        self.assertTrue(okunan[0]['geri_bildirim_verildi'])
+
 
 if __name__ == '__main__':
     unittest.main()

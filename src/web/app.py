@@ -269,11 +269,28 @@ else:
         durum.oneriler = model_yukle().oneri_yap(ilgi, beceri, k=5, ce_duzeltme=True)
         durum.yanit_suresi_sn = round(time.perf_counter() - t0, 4)
 
+    if not durum.get('oturum_otomatik_kaydedildi'):
+        oto_kayit = oturum_kaydet(
+            ilgi=ilgi,
+            beceri=beceri,
+            oneriler=durum.oneriler,
+            uygunluk={},
+            memnuniyet={},
+            anket_suresi_sn=durum.get('anket_suresi_sn', 0.0),
+            yanit_suresi_sn=durum.get('yanit_suresi_sn', 0.0),
+            katilimci_kodu=durum.get('katilimci_kodu', ''),
+        )
+        durum.oturum_kodu = oto_kayit['oturum_id']
+        durum.oturum_tarih = oto_kayit['tarih']
+        durum.uzak_kayit = oto_kayit['uzak_kayit_basarili']
+        durum.oturum_otomatik_kaydedildi = True
+
     baskin = sorted(ilgi, key=ilgi.get, reverse=True)[:3]
     st.subheader('Sonuçlarınız')
     st.write('Baskın ilgi tipleriniz: ' + ', '.join(f'**{TIPLER[t]} ({t})**' for t in baskin))
     st.caption(f"Anket tamamlama süresi: {durum.get('anket_suresi_sn', 0):.0f} sn · "
-               f"Öneri hesaplama süresi: {durum.get('yanit_suresi_sn', 0) * 1000:.1f} ms")
+               f"Öneri hesaplama süresi: {durum.get('yanit_suresi_sn', 0) * 1000:.1f} ms · "
+               f"Oturum Kodu: {durum.get('oturum_kodu', '-')}")
 
     for o in durum.oneriler:
         sira = o['sira']
@@ -356,6 +373,8 @@ else:
                     anket_suresi_sn=durum.get('anket_suresi_sn', 0.0),
                     yanit_suresi_sn=durum.get('yanit_suresi_sn', 0.0),
                     yorum=yorum,
+                    oturum_id=durum.get('oturum_kodu'),
+                    tarih=durum.get('oturum_tarih'),
                     katilimci_kodu=durum.get('katilimci_kodu', ''),
                 )
                 durum.kaydedildi = True
@@ -370,7 +389,7 @@ else:
         durum.memnuniyet = {}
         durum.kaydedildi = False
         for alan in ['oneriler', 'anket_suresi_sn', 'yanit_suresi_sn', 'baslangic_zamani', 'oturum_kodu',
-                     'katilimci_kodu', 'uzak_kayit', 'eksikler']:
+                     'oturum_tarih', 'oturum_otomatik_kaydedildi', 'katilimci_kodu', 'uzak_kayit', 'eksikler']:
             durum.pop(alan, None)
         for k in [k for k in list(durum.keys()) if k.startswith(('r_', 'uyg_', 'mem_', 'yorum_', 'katilimci_girdi'))]:
             del durum[k]

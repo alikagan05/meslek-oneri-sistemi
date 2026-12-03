@@ -44,9 +44,9 @@ def test_ozeti_hesapla(oturumlar: list) -> dict:
             'max_yanit_suresi_sn': 0.0,
         }
 
-    kabul_list = [float(o.get('kabul', 0)) for o in oturumlar]
-    p5_list = [float(o.get('precision_at_5', 0.0)) for o in oturumlar]
-    mem_list = [float(o.get('memnuniyet_ortalamasi', 0.0)) for o in oturumlar]
+    kabul_list = [float(o['kabul']) for o in oturumlar if o.get('kabul') is not None]
+    p5_list = [float(o['precision_at_5']) for o in oturumlar if o.get('precision_at_5') is not None]
+    mem_list = [float(o['memnuniyet_ortalamasi']) for o in oturumlar if o.get('memnuniyet_ortalamasi') is not None]
     anket_sn = [float(o.get('anket_suresi_sn', 0.0)) for o in oturumlar]
     yanit_sn = [float(o.get('yanit_suresi_sn', 0.0)) for o in oturumlar]
 
@@ -58,9 +58,9 @@ def test_ozeti_hesapla(oturumlar: list) -> dict:
 
     return {
         'katilimci_sayisi': len(oturumlar),
-        'kabul_orani': round(float(np.mean(kabul_list)), 4),
-        'precision_at_5': round(float(np.mean(p5_list)), 4),
-        'memnuniyet_ortalamasi': round(float(np.mean(mem_list)), 2),
+        'kabul_orani': round(float(np.mean(kabul_list)), 4) if kabul_list else 0.0,
+        'precision_at_5': round(float(np.mean(p5_list)), 4) if p5_list else 0.0,
+        'memnuniyet_ortalamasi': round(float(np.mean(mem_list)), 2) if mem_list else 0.0,
         'soru_bazli_memnuniyet': soru_bazli,
         'ortalama_anket_suresi_sn': round(float(np.mean(anket_sn)), 1),
         'ortalama_anket_suresi_dk': round(float(np.mean(anket_sn)) / 60.0, 2),
